@@ -1,0 +1,228 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+  DESIGN: "Blue Hour Recon" — Cinematic Security Ops
+  Near-black canvas, single electric-cyan signal, warm bone light counterpoint.
+  Display: Space Grotesk | Body: Geist | Mono/HUD: Space Mono
+  Motion: smooth, weighted, scanner-sweep reveals. Never bouncy.
+*/
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-signal: var(--signal);
+  --color-signal-deep: var(--signal-deep);
+  --color-bone: var(--bone);
+  --color-ink: var(--ink);
+  --color-panel: var(--panel);
+
+  --font-display: "Space Grotesk", sans-serif;
+  --font-sans: "Geist", sans-serif;
+  --font-mono: "Space Mono", monospace;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+:root {
+  --radius: 0.4rem;
+
+  /* Core cinematic palette */
+  --ink: #05070A;
+  --panel: #0A0E14;
+  --signal: #35E0F0;
+  --signal-deep: #1B9CC4;
+  --bone: #EDE7DA;
+
+  --background: #05070A;
+  --foreground: #D7DDE3;
+  --card: #0A0E14;
+  --card-foreground: #D7DDE3;
+  --popover: #0A0E14;
+  --popover-foreground: #D7DDE3;
+  --primary: #35E0F0;
+  --primary-foreground: #05070A;
+  --secondary: #11161E;
+  --secondary-foreground: #D7DDE3;
+  --muted: #11161E;
+  --muted-foreground: #7C8794;
+  --accent: #11161E;
+  --accent-foreground: #EDE7DA;
+  --destructive: #ff5a5a;
+  --destructive-foreground: #05070A;
+  --border: rgba(255, 255, 255, 0.08);
+  --input: rgba(255, 255, 255, 0.12);
+  --ring: #35E0F0;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    -webkit-font-smoothing: antialiased;
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+  }
+  ::selection {
+    background: var(--signal);
+    color: var(--ink);
+  }
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  a[href] {
+    @apply cursor-pointer;
+  }
+  /* Custom thin scrollbar */
+  ::-webkit-scrollbar { width: 9px; height: 9px; }
+  ::-webkit-scrollbar-track { background: var(--ink); }
+  ::-webkit-scrollbar-thumb { background: #1a222e; border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--signal-deep); }
+}
+
+@layer components {
+  .container {
+    width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+  @media (min-width: 1024px) {
+    .container {
+      padding-left: 2.5rem;
+      padding-right: 2.5rem;
+      max-width: 1400px;
+    }
+  }
+  .flex { min-height: 0; min-width: 0; }
+
+  .font-display { font-family: var(--font-display); }
+  .font-mono { font-family: var(--font-mono); }
+
+  /* HUD metadata label */
+  .hud-tag {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--signal);
+  }
+  .hud-muted {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+  }
+
+  /* Grain + scanline overlay */
+  .scanlines::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: repeating-linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0.025) 0px,
+      rgba(255, 255, 255, 0.025) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+    mix-blend-mode: overlay;
+    z-index: 1;
+  }
+
+  .text-gradient-signal {
+    background: linear-gradient(135deg, #EDE7DA 0%, #9fe9f2 55%, var(--signal) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hairline { border-top: 1px solid var(--border); }
+}
+
+/* Global grain texture */
+.grain-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Reveal animation base */
+.reveal {
+  opacity: 0;
+  transform: translateY(26px);
+  transition: opacity 0.8s var(--ease-out), transform 0.8s var(--ease-out);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+  html { scroll-behavior: auto; }
+}
+
+/* Custom reticle cursor — desktop only */
+@media (pointer: fine) {
+  .reticle {
+    position: fixed;
+    top: 0; left: 0;
+    width: 26px; height: 26px;
+    border: 1px solid var(--signal);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 9999;
+    transition: width 0.25s var(--ease-out), height 0.25s var(--ease-out), background 0.25s var(--ease-out), border-color 0.25s var(--ease-out);
+    mix-blend-mode: difference;
+  }
+  .reticle.lock {
+    width: 46px; height: 46px;
+    background: rgba(53, 224, 240, 0.08);
+  }
+  .reticle-dot {
+    position: fixed;
+    top: 0; left: 0;
+    width: 4px; height: 4px;
+    background: var(--signal);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 9999;
+  }
+}
